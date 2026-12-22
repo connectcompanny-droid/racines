@@ -22,7 +22,7 @@ e_login:['Connectez-vous pour continuer.','Konekte pou kontinye.','Entre para co
 const L=['fr','ht','pt'];let lang='fr';const li=()=>L.indexOf(lang),t=k=>T[k]?T[k][li()]:k,err=e=>t(T['e_'+e]?'e_'+e:'e_net');
 const G={'Vodou Ginen':'drum',Rasin:'leaf',Rara:'horn',Twoubadou:'gtr',Konpa:'moon','Jazz kreyòl':'wave','Rabòday':'drum','Rap kreyòl':'mic',Gospel:'sun','Méditation':'sun',Culture:'mic',Contes:'book',Autre:'wave'};
 const API=(window.RACINES_API||'').replace(/\/$/,'');let key='';try{key=localStorage.racinesKey||''}catch{}const setKey=k=>{key=k||'';try{key?localStorage.racinesKey=key:localStorage.removeItem('racinesKey')}catch{}},auth=()=>API&&key?{Authorization:'Bearer '+key}:{};
-const api=async(m,u,b,h={})=>{let r;try{r=await fetch(API+'/api/'+u,{method:m,headers:{'X-Racines':'1',...auth(),...h},body:b===undefined?undefined:b instanceof Blob?b:JSON.stringify(b)})}catch{throw Error('net')}const o=await r.json().catch(()=>({}));if(!r.ok)throw Error(o.error||'server');return o};
+const api=async(m,u,b,h={})=>{let r;try{r=await fetch(API+'/api/'+u,{signal:u==='boot'?AbortSignal.timeout(15000):undefined,method:m,headers:{'X-Racines':'1',...auth(),...h},body:b===undefined?undefined:b instanceof Blob?b:JSON.stringify(b)})}catch{throw Error('net')}const o=await r.json().catch(()=>({}));if(!r.ok)throw Error(o.error||'server');return o};
 let me=null,S=[],A={},invite=false,waitN=0,rev=[],my=[],loc=[],view='lecteur',arg='',mode='login',fk='',fg='',qk='',q='',pl=0,cur=null,que=[],file=null,cover=null,draft={},spd=1,play=false,el=null,busy=false,off=false;
 const blank=()=>({likes:[],lists:[],fol:[],at:{}}),fix=o=>({...blank(),...(o&&typeof o==='object'?o:{})});let st=blank();
 try{const o=JSON.parse(localStorage.racines2||'{}');st=fix(o.st);if(L.includes(o.lang))lang=o.lang}catch{}
@@ -121,4 +121,4 @@ document.addEventListener('input',e=>{const i=e.target.id;if(i==='q'){q=e.target
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('input,textarea,select,button,dialog,video')){e.preventDefault();toggle()}});
 addEventListener('hashchange',route);setInterval(()=>{const n=now(),d=dur();$('#t0').textContent=fm(n);$('#t1').textContent=fm(d);if(document.activeElement!==$('#seek')||play)$('#seek').value=d?n/d*1000:0},250);
 document.body.insertAdjacentHTML('beforeend','<input type="file" id="cf" accept="image/jpeg,image/png,image/webp" hidden>');
-load().catch(()=>{off=true}).finally(route);
+route();load().catch(()=>{off=true}).finally(route);
